@@ -17,4 +17,4 @@ It allows users to add medicines with dosage and scheduled times and view them i
 - **Database:** SQLite  
 - **Optional Analytics:** Power BI (if integrated)
 
-RUN - https://17-ankita.github.io/HealthBeep/
+RUN - https://health-beep.vercel.app/
