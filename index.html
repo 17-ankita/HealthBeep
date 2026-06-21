@@ -2,127 +2,581 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Medicine Reminder</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 700px;
+            max-width: 750px;
             margin: 30px auto;
             padding: 25px;
-            background-color: #f5f7fa;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, #e8f4fd 0%, #f5f7fa 100%);
+            min-height: 100vh;
             color: #333;
         }
 
-        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
-        form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-        input, button {
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            font-size: 16px;
+        /* ─── Header ─── */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
         }
-        input:focus { outline: none; border-color: #3498db; box-shadow: 0 0 5px #3498db; }
+        .header h1 {
+            font-size: 2rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .header p {
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
 
-        button {
-            background-color: #3498db;
-            color: white;
+        /* ─── Card ─── */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ─── Form ─── */
+        form { display: flex; flex-direction: column; gap: 12px; }
+        .form-row { display: flex; gap: 12px; }
+        .form-row input { flex: 1; }
+
+        input {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            font-size: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+            width: 100%;
+        }
+        input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+        }
+
+        /* ─── Buttons ─── */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
-        button:hover { background-color: #2980b9; }
+        .btn-primary { background: linear-gradient(135deg, #3498db, #2980b9); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(52,152,219,0.4); }
+        .btn-success { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(46,204,113,0.4); }
+        .btn-danger  { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 6px 12px; font-size: 13px; border-radius: 7px; border:none; cursor:pointer; transition: all 0.2s; }
+        .btn-danger:hover { opacity: 0.85; transform: scale(1.05); }
+        .btn-notify  { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; }
+        .btn-notify:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(155,89,182,0.4); }
 
-        button#refreshBtn {
-            background-color: #2ecc71;
-            margin-bottom: 15px;
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
         }
-        button#refreshBtn:hover { background-color: #27ae60; }
 
-        h2 { color: #2c3e50; margin-top: 30px; }
+        /* ─── Table ─── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+        th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 12px;
+            font-size: 14px;
+            text-align: center;
+        }
+        th:first-child { border-radius: 8px 0 0 0; }
+        th:last-child  { border-radius: 0 8px 0 0; }
+        td {
+            border-bottom: 1px solid #eee;
+            padding: 11px;
+            text-align: center;
+            font-size: 14px;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:nth-child(even) td { background-color: #f9fbfd; }
+        tbody tr:hover td { background-color: #eaf4fb; }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
-        th { background-color: #3498db; color: white; }
-        tr:nth-child(even) { background-color: #f2f2f2; }
-        tr:hover { background-color: #d6eaf8; }
+        .badge-time {
+            background: #eaf4fb;
+            color: #2980b9;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .badge-dosage {
+            background: #eafaf1;
+            color: #27ae60;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .empty-msg {
+            text-align: center;
+            padding: 30px;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* ─── Toast Notification ─── */
+        #toastContainer {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 9999;
+        }
+        .toast {
+            min-width: 280px;
+            max-width: 360px;
+            background: white;
+            border-radius: 14px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideIn 0.4s cubic-bezier(.21,1.02,.73,1) forwards;
+            border-left: 5px solid #3498db;
+        }
+        .toast.success { border-left-color: #2ecc71; }
+        .toast.warning { border-left-color: #f39c12; }
+        .toast.reminder { border-left-color: #9b59b6; }
+        .toast.error    { border-left-color: #e74c3c; }
+
+        .toast-icon { font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
+        .toast-body { flex: 1; }
+        .toast-title { font-weight: 700; font-size: 14px; color: #2c3e50; margin-bottom: 3px; }
+        .toast-msg   { font-size: 13px; color: #555; line-height: 1.4; }
+        .toast-close {
+            background: none; border: none; font-size: 18px; color: #aaa;
+            cursor: pointer; line-height: 1; padding: 0; flex-shrink: 0;
+        }
+        .toast-close:hover { color: #333; }
+        .toast.hide { animation: slideOut 0.35s ease forwards; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(120px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideOut {
+            from { opacity: 1; transform: translateX(0); }
+            to   { opacity: 0; transform: translateX(120px); }
+        }
+
+        /* ─── Notification Permission Banner ─── */
+        #notifBanner {
+            background: linear-gradient(135deg, #fff9e6, #fff3cd);
+            border: 1px solid #f0c14b;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            color: #7d5a00;
+            display: none;
+        }
+        #notifBanner .left { display: flex; align-items: center; gap: 10px; }
+
+        /* ─── Reminder Status ─── */
+        .reminder-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* ─── Sound toggle ─── */
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            user-select: none;
+        }
+        .sound-toggle input { width: auto; accent-color: #3498db; }
     </style>
 </head>
 <body>
-    <h1>Medicine Reminder</h1>
 
-    <form id="addForm">
-        <input type="text" id="name" placeholder="Medicine Name" required>
-        <input type="text" id="dosage" placeholder="Dosage (e.g., 1 pill)" required>
-        <input type="time" id="time" required>
-        <button type="submit">Add Medicine</button>
-    </form>
+    <!-- Toast container -->
+    <div id="toastContainer"></div>
 
-    <button id="refreshBtn">Refresh Schedule</button>
+    <!-- Notification permission banner -->
+    <div id="notifBanner">
+        <div class="left">
+            <span>🔔</span>
+            <span>Enable browser notifications to get medicine reminders even when this tab is in the background.</span>
+        </div>
+        <button class="btn btn-notify" onclick="requestNotifPermission()" style="white-space:nowrap;">Enable</button>
+    </div>
 
-    <h2>Medicine Schedule</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Dosage</th>
-                <th>Time</th>
-            </tr>
-        </thead>
-        <tbody id="scheduleBody">
-            <!-- Medicines from DB will appear here -->
-        </tbody>
-    </table>
+    <!-- Header -->
+    <div class="header">
+        <h1>💊 Medicine Reminder</h1>
+        <p>Never miss a dose — your personal medicine scheduler</p>
+    </div>
 
-    <script>
-        const addForm = document.getElementById('addForm');
-        const scheduleBody = document.getElementById('scheduleBody');
-        const refreshBtn = document.getElementById('refreshBtn');
+    <!-- Add Medicine Card -->
+    <div class="card">
+        <h2>➕ Add New Medicine</h2>
+        <form id="addForm">
+            <input type="text" id="name" placeholder="💊 Medicine Name" required>
+            <div class="form-row">
+                <input type="text" id="dosage" placeholder="📏 Dosage (e.g., 1 pill)" required>
+                <input type="time" id="time" required>
+            </div>
+            <button type="submit" class="btn btn-primary">🔔 Add Medicine & Set Reminder</button>
+        </form>
 
-        // Add medicine via Python server
-        addForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('name').value;
-            const dosage = document.getElementById('dosage').value;
-            const time = document.getElementById('time').value;
+        <div class="reminder-status">
+            <div class="dot"></div>
+            <span id="reminderStatusText">Reminder checker is active — checking every minute</span>
+            <label class="sound-toggle" style="margin-left:auto;">
+                <input type="checkbox" id="soundToggle" checked>
+                🔊 Sound
+            </label>
+        </div>
+    </div>
 
-            fetch('/add_medicine', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({name, dosage, time})
-            })
-            .then(res => res.text())
-            .then(msg => {
-                alert(msg);
-                addForm.reset();
-                loadSchedule();
-            })
-            .catch(err => alert("Error: " + err));
-        });
+    <!-- Schedule Card -->
+    <div class="card">
+        <h2>📋 Medicine Schedule</h2>
+        <div class="action-bar">
+            <button class="btn btn-success" id="refreshBtn">🔄 Refresh Schedule</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Medicine</th>
+                        <th>Dosage</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody">
+                    <tr><td colspan="5" class="empty-msg">Loading schedule…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-        // Load schedule from Python server
-        function loadSchedule() {
-            fetch('/get_medicines')
-            .then(res => res.json())
-            .then(medicines => {
-                scheduleBody.innerHTML = '';
-                medicines.forEach(med => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${med.id}</td>
-                        <td>${med.name}</td>
-                        <td>${med.dosage}</td>
-                        <td>${med.time}</td>
-                    `;
-                    scheduleBody.appendChild(row);
-                });
-            })
-            .catch(err => console.error("Error fetching medicines:", err));
+<script>
+/* ═══════════════════════════════════════
+   🔊  WEB AUDIO — Sound Engine
+═══════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getAudioCtx() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    return audioCtx;
+}
+
+// Generic tone player
+function playTone(freq, type, duration, volume = 0.5, startTime = 0, ctx = null) {
+    const ac = ctx || getAudioCtx();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ac.currentTime + startTime);
+    gain.gain.setValueAtTime(volume, ac.currentTime + startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + startTime + duration);
+    osc.start(ac.currentTime + startTime);
+    osc.stop(ac.currentTime + startTime + duration + 0.05);
+}
+
+/* ✅  Success chime — played when medicine is added */
+function playAddSound() {
+    if (!isSoundOn()) return;
+    const ac = getAudioCtx();
+    // Bright upward arpeggio  C5 → E5 → G5 → C6
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((f, i) => playTone(f, 'sine', 0.25, 0.4, i * 0.12, ac));
+}
+
+/* 🔔  Reminder chime — played when it's time to take medicine */
+function playReminderSound() {
+    if (!isSoundOn()) return;
+    const ac = getAudioCtx();
+    // Alert pattern: two quick beeps then a sustained tone
+    playTone(880, 'sine',     0.18, 0.55, 0.00, ac);
+    playTone(880, 'sine',     0.18, 0.55, 0.25, ac);
+    playTone(1100,'triangle', 0.55, 0.45, 0.52, ac);
+}
+
+/* ❌  Error buzz */
+function playErrorSound() {
+    if (!isSoundOn()) return;
+    const ac = getAudioCtx();
+    playTone(220, 'sawtooth', 0.25, 0.4, 0.00, ac);
+    playTone(180, 'sawtooth', 0.25, 0.3, 0.20, ac);
+}
+
+function isSoundOn() {
+    return document.getElementById('soundToggle').checked;
+}
+
+
+/* ═══════════════════════════════════════
+   🍞  TOAST NOTIFICATIONS
+═══════════════════════════════════════ */
+function showToast(title, msg, type = 'success', duration = 4500) {
+    const icons = { success:'✅', warning:'⚠️', reminder:'🔔', error:'❌', info:'ℹ️' };
+    const container = document.getElementById('toastContainer');
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || '🔔'}</span>
+        <div class="toast-body">
+            <div class="toast-title">${title}</div>
+            <div class="toast-msg">${msg}</div>
+        </div>
+        <button class="toast-close" onclick="dismissToast(this.parentElement)">✕</button>
+    `;
+    container.appendChild(toast);
+
+    setTimeout(() => dismissToast(toast), duration);
+}
+
+function dismissToast(toast) {
+    if (!toast || toast.classList.contains('hide')) return;
+    toast.classList.add('hide');
+    setTimeout(() => toast.remove(), 380);
+}
+
+
+/* ═══════════════════════════════════════
+   🔔  BROWSER NOTIFICATIONS
+═══════════════════════════════════════ */
+function checkNotifBanner() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        document.getElementById('notifBanner').style.display = 'flex';
+    }
+}
+
+function requestNotifPermission() {
+    Notification.requestPermission().then(perm => {
+        document.getElementById('notifBanner').style.display = 'none';
+        if (perm === 'granted') {
+            showToast('Notifications Enabled', 'You will receive browser alerts when it\'s time to take your medicine!', 'success');
+        } else {
+            showToast('Permission Denied', 'Browser notifications are blocked. Toast reminders will still work.', 'warning');
         }
+    });
+}
 
-        refreshBtn.addEventListener('click', loadSchedule);
-        loadSchedule(); // load on page load
-    </script>
+function sendBrowserNotif(medicineName, dosage) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        const notif = new Notification('💊 Medicine Reminder', {
+            body: `Time to take ${medicineName} — ${dosage}`,
+            icon: 'https://cdn-icons-png.flaticon.com/512/2965/2965278.png',
+            badge: 'https://cdn-icons-png.flaticon.com/512/2965/2965278.png',
+            tag: `med-${medicineName}`,
+            requireInteraction: true
+        });
+        notif.onclick = () => { window.focus(); notif.close(); };
+    }
+}
+
+
+/* ═══════════════════════════════════════
+   ⏰  REMINDER CHECKER  (polls /check_reminders every 30s)
+═══════════════════════════════════════ */
+const firedReminders = new Set(); // prevent duplicate alerts within same minute
+
+function checkReminders() {
+    fetch('/check_reminders')
+        .then(r => r.json())
+        .then(meds => {
+            const now = new Date();
+            const minuteKey = `${now.getHours()}:${now.getMinutes()}`;
+
+            meds.forEach(med => {
+                const key = `${med.id}-${minuteKey}`;
+                if (firedReminders.has(key)) return;
+                firedReminders.add(key);
+
+                // Clear old keys after 2 minutes so Set doesn't grow forever
+                setTimeout(() => firedReminders.delete(key), 120000);
+
+                // 1. Toast
+                showToast(
+                    `⏰ Time to take ${med.name}!`,
+                    `Dosage: ${med.dosage} — scheduled at ${med.time}`,
+                    'reminder',
+                    8000
+                );
+
+                // 2. Sound
+                playReminderSound();
+
+                // 3. Browser notification
+                sendBrowserNotif(med.name, med.dosage);
+            });
+        })
+        .catch(() => {/* silent fail */});
+}
+
+// Check every 30 seconds (server matches to exact minute)
+setInterval(checkReminders, 30000);
+checkReminders(); // immediate first check
+
+
+/* ═══════════════════════════════════════
+   📋  SCHEDULE TABLE
+═══════════════════════════════════════ */
+function loadSchedule() {
+    fetch('/get_medicines')
+        .then(r => r.json())
+        .then(medicines => {
+            const tbody = document.getElementById('scheduleBody');
+            if (!medicines.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No medicines added yet. Add your first one above! 💊</td></tr>';
+                return;
+            }
+            tbody.innerHTML = medicines.map(med => `
+                <tr>
+                    <td><strong>${med.id}</strong></td>
+                    <td>💊 ${med.name}</td>
+                    <td><span class="badge-dosage">${med.dosage}</span></td>
+                    <td><span class="badge-time">⏰ ${med.time}</span></td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteMedicine(${med.id}, '${escapeHtml(med.name)}')">🗑️ Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        })
+        .catch(err => {
+            console.error(err);
+            showToast('Error', 'Could not load schedule.', 'error');
+        });
+}
+
+function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+
+/* ═══════════════════════════════════════
+   ➕  ADD MEDICINE
+═══════════════════════════════════════ */
+document.getElementById('addForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Resume AudioContext (browsers require user gesture)
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    getAudioCtx(); // create if not yet
+
+    const name   = document.getElementById('name').value.trim();
+    const dosage = document.getElementById('dosage').value.trim();
+    const time   = document.getElementById('time').value;
+
+    fetch('/add_medicine', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, dosage, time })
+    })
+    .then(r => r.text())
+    .then(msg => {
+        // ✅ Success sound
+        playAddSound();
+
+        // ✅ Toast notification
+        showToast(
+            'Medicine Added!',
+            `<strong>${name}</strong> (${dosage}) will remind you daily at <strong>${time}</strong>`,
+            'success',
+            5000
+        );
+
+        document.getElementById('addForm').reset();
+        loadSchedule();
+    })
+    .catch(err => {
+        playErrorSound();
+        showToast('Error', 'Could not add medicine. Is the server running?', 'error');
+    });
+});
+
+
+/* ═══════════════════════════════════════
+   🗑️  DELETE MEDICINE
+═══════════════════════════════════════ */
+function deleteMedicine(id, name) {
+    if (!confirm(`Remove "${name}" from your schedule?`)) return;
+
+    fetch('/delete_medicine', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ id })
+    })
+    .then(r => r.json())
+    .then(data => {
+        showToast('Removed', `${name} has been removed from your schedule.`, 'warning', 4000);
+        loadSchedule();
+    })
+    .catch(err => {
+        showToast('Error', 'Could not delete medicine.', 'error');
+    });
+}
+
+
+/* ═══════════════════════════════════════
+   🚀  INIT
+═══════════════════════════════════════ */
+document.getElementById('refreshBtn').addEventListener('click', loadSchedule);
+checkNotifBanner();
+loadSchedule();
+</script>
 </body>
 </html>
